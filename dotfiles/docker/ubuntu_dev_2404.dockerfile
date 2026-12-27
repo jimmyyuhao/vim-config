@@ -103,6 +103,12 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update \
  && apt-get -y install fonts-noto-cjk
 
+# ---- autojump(zshrc 里加载 autojump 插件,补上本体)----
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update \
+ && apt-get -y install autojump
+
 # ---- sshd 容器内直跑的前置准备(生成 host key;ssh 服务由启动脚本拉起)----
 # AuthorizedKeysFile 指到容器内 /etc/dev_authorized_keys:启动脚本把宿主机公钥
 # 注入这里实现免密 ssh,不碰用户 home,也不影响宿主机自己的 sshd

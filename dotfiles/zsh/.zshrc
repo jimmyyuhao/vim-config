@@ -3,7 +3,7 @@ source ~/mytools/zshTools/.zshrc
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 ZSH_THEME="agnoster"
 
-source ~/mytools/zshTools/.oh-my-zsh/plugins/autojump/autojump.plugin.zsh
+command -v autojump >/dev/null 2>&1 && source ~/mytools/zshTools/oh-my-zsh/plugins/autojump/autojump.plugin.zsh
 export PATH=$PATH:~/opt/bin/
 export PATH=$PATH:~/mytools/tmuxTools/.tmux/plugins/tmux-butler/scripts/
 
