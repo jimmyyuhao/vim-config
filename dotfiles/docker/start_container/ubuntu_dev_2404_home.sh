@@ -28,10 +28,10 @@ if [ ! -e "${HOME}/.xsession" ]; then
     chmod 644 "${HOME}/.xsession"
 fi
 
-# 交互式设置容器内 ubuntu 密码(直接回车=保持当前密码;
-# 也可用环境变量跳过交互: DEV_PASS='密码' ./ubuntu_dev_2404_home.sh)
+# 交互式设置容器内 ubuntu 密码(直接回车=保持当前密码;ssh 已免密,此密码只
+# 用于远程桌面 xrdp 登录;也可用环境变量跳过交互: DEV_PASS='密码' ./...)
 if [ -z "${DEV_PASS}" ] && [ -t 0 ]; then
-    read -rsp "设置容器内 ubuntu 密码(直接回车=保持当前密码): " DEV_PASS || true
+    read -rsp "设置容器内 ubuntu 密码(用于远程桌面;直接回车=保持当前密码): " DEV_PASS || true
     echo
 fi
 
@@ -57,9 +57,19 @@ if [ -n "${DEV_PASS}" ]; then
     printf 'ubuntu:%s' "${DEV_PASS}" | docker exec -i ${NAME} chpasswd
 fi
 
+# 免密 ssh:把宿主机默认公钥注入容器内 /etc/dev_authorized_keys
+# (镜像里 sshd 的 AuthorizedKeysFile 已指向它;不碰 home,不影响宿主机 sshd)
+PUB=""
+for k in id_ed25519.pub id_ecdsa.pub id_rsa.pub; do
+    [ -f "${HOME}/.ssh/${k}" ] && PUB=$(cat "${HOME}/.ssh/${k}") && break
+done
+if [ -n "${PUB}" ]; then
+    docker exec ${NAME} bash -c "echo '${PUB}' > /etc/dev_authorized_keys && chmod 644 /etc/dev_authorized_keys"
+fi
+
 echo "容器 ${NAME} 已启动;宿主机 ${HOME} 已映射为容器内 /home/ubuntu 和 /home/yuhao"
-echo "退出容器后,在宿主机重新进入: ssh -p 12222 ubuntu@127.0.0.1"
-echo "远程桌面: <宿主机IP>:13389"
+echo "退出容器后,在宿主机重新进入(免密): ssh -p 12222 ubuntu@127.0.0.1"
+echo "远程桌面: <宿主机IP>:13389 (用户 ubuntu,密码=启动时设置的密码)"
 
 # 自动 ssh 进入(accept-new 自动接受首次 host key;密钥不通过时会提示输密码)
 exec ssh -p 12222 -o StrictHostKeyChecking=accept-new ubuntu@127.0.0.1

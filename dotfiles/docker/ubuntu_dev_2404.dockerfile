@@ -104,8 +104,11 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
  && apt-get -y install fonts-noto-cjk
 
 # ---- sshd 容器内直跑的前置准备(生成 host key;ssh 服务由启动脚本拉起)----
+# AuthorizedKeysFile 指到容器内 /etc/dev_authorized_keys:启动脚本把宿主机公钥
+# 注入这里实现免密 ssh,不碰用户 home,也不影响宿主机自己的 sshd
 RUN mkdir -p /run/sshd \
- && ssh-keygen -A
+ && ssh-keygen -A \
+ && echo 'AuthorizedKeysFile /etc/dev_authorized_keys .ssh/authorized_keys' > /etc/ssh/sshd_config.d/99-dev.conf
 
 # ---- ubuntu 用户的 git 配置(git mergetool 用 kdiff3)----
 USER ubuntu
