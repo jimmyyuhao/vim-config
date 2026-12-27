@@ -107,7 +107,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt-get update \
- && apt-get -y install autojump
+ && apt-get -y install autojump python3-dev
 
 # ---- sshd 容器内直跑的前置准备(生成 host key;ssh 服务由启动脚本拉起)----
 # AuthorizedKeysFile 指到容器内 /etc/dev_authorized_keys:启动脚本把宿主机公钥
