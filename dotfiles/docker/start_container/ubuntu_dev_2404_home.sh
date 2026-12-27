@@ -7,7 +7,7 @@
 #   - 宿主机整个 ${HOME} -> 容器内 /home/ubuntu,同一份文件
 #     (.ssh/.gitconfig/.vimrc/.zshrc 全部共用,容器内 git push 直接可用)
 #   - 同时挂到容器内 /home/yuhao,dotfiles 里写死的 /home/yuhao 绝对路径直接生效
-#   - 启动完成后自动 ssh 进入容器
+#   - 启动完成后自动 ssh 进入容器(输密码登录;启动时可交互设置密码)
 #
 # 访问方式:
 #   ssh:      ssh -p 12222 ubuntu@<宿主机IP>
@@ -28,16 +28,11 @@ if [ ! -e "${HOME}/.xsession" ]; then
     chmod 644 "${HOME}/.xsession"
 fi
 
-# home 挂载后,宿主机 ~/.ssh/authorized_keys 就是容器内的 authorized_keys。
-# 把本机默认公钥放进去,脚本末尾的自动 ssh 才能免密登录(幂等,已存在则跳过)
-KEYFILE=""
-for k in id_ed25519.pub id_ecdsa.pub id_rsa.pub; do
-    [ -f "${HOME}/.ssh/${k}" ] && KEYFILE="${HOME}/.ssh/${k}" && break
-done
-if [ -n "${KEYFILE}" ] && ! grep -qf "${KEYFILE}" "${HOME}/.ssh/authorized_keys" 2>/dev/null; then
-    touch "${HOME}/.ssh/authorized_keys"
-    cat "${KEYFILE}" >> "${HOME}/.ssh/authorized_keys"
-    chmod 600 "${HOME}/.ssh/authorized_keys"
+# 交互式设置容器内 ubuntu 密码(直接回车=保持当前密码;
+# 也可用环境变量跳过交互: DEV_PASS='密码' ./ubuntu_dev_2404_home.sh)
+if [ -z "${DEV_PASS}" ] && [ -t 0 ]; then
+    read -rsp "设置容器内 ubuntu 密码(直接回车=保持当前密码): " DEV_PASS || true
+    echo
 fi
 
 docker rm -f ${NAME} 2>/dev/null || true
