@@ -6,6 +6,7 @@
 # 与 ubuntu_dev_2404.sh(项目目录版)的区别:
 #   - 宿主机整个 ${HOME} -> 容器内 /home/ubuntu,同一份文件
 #     (.ssh/.gitconfig/.vimrc/.zshrc 全部共用,容器内 git push 直接可用)
+#   - 同时挂到容器内 /home/yuhao,dotfiles 里写死的 /home/yuhao 绝对路径直接生效
 #   - 启动完成后自动 ssh 进入容器
 #
 # 访问方式:
@@ -50,6 +51,7 @@ docker run \
     -p 12222:22 \
     -v /var/run/docker.sock:/var/run/docker.sock \
     -v ${HOME}:/home/ubuntu \
+    -v ${HOME}:/home/yuhao \
     -idt ${IMAGE} /bin/sh
 
 # 容器里没有 systemd,手动拉起 sshd 和 xrdp(镜像里已生成好 host key)
@@ -60,8 +62,9 @@ if [ -n "${DEV_PASS}" ]; then
     printf 'ubuntu:%s' "${DEV_PASS}" | docker exec -i ${NAME} chpasswd
 fi
 
-echo "容器 ${NAME} 已启动;宿主机 ${HOME} 已映射为容器内 /home/ubuntu"
-echo "断开后再次连接: ssh -p 12222 ubuntu@127.0.0.1 ;远程桌面: <宿主机IP>:13389"
+echo "容器 ${NAME} 已启动;宿主机 ${HOME} 已映射为容器内 /home/ubuntu 和 /home/yuhao"
+echo "退出容器后,在宿主机重新进入: ssh -p 12222 ubuntu@127.0.0.1"
+echo "远程桌面: <宿主机IP>:13389"
 
 # 自动 ssh 进入(accept-new 自动接受首次 host key;密钥不通过时会提示输密码)
 exec ssh -p 12222 -o StrictHostKeyChecking=accept-new ubuntu@127.0.0.1
