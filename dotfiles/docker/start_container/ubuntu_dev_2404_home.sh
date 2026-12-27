@@ -17,6 +17,10 @@
 #
 # 注意: 宿主机 home 全部内容(含 .ssh 私钥、浏览器数据等)都对容器内程序可见,
 #       容器里跑的 chrome 等联网程序也能读到,请只在可信环境使用。
+#
+# YCM: 编译产物 ycm_core*.so 在 home 里,不随镜像分发。换新机器(或 Python 大版本
+# 变化)后在容器里重编译一次即可,libclang 归档已缓存,离线可编:
+#   cd ~/.vim/plugged/youcompleteme && python3 install.py --clang-completer
 set -euo pipefail
 
 NAME=ubuntu-dev-2404
