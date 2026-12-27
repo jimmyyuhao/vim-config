@@ -106,9 +106,15 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 # ---- sshd 容器内直跑的前置准备(生成 host key;ssh 服务由启动脚本拉起)----
 # AuthorizedKeysFile 指到容器内 /etc/dev_authorized_keys:启动脚本把宿主机公钥
 # 注入这里实现免密 ssh,不碰用户 home,也不影响宿主机自己的 sshd
+# sudo 免密:主 sudoers 里早期层追加的带密码规则在 @includedir 之后(最后匹配
+# 生效会盖掉 sudoers.d),所以这里先删掉那行,再放 NOPASSWD 文件,visudo 全量校验
 RUN mkdir -p /run/sshd \
  && ssh-keygen -A \
- && echo 'AuthorizedKeysFile /etc/dev_authorized_keys .ssh/authorized_keys' > /etc/ssh/sshd_config.d/99-dev.conf
+ && echo 'AuthorizedKeysFile /etc/dev_authorized_keys .ssh/authorized_keys' > /etc/ssh/sshd_config.d/99-dev.conf \
+ && echo 'ubuntu ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/dev-nopasswd \
+ && chmod 440 /etc/sudoers.d/dev-nopasswd \
+ && sed -i '\|^ubuntu ALL=(ALL:ALL) ALL$|d' /etc/sudoers \
+ && visudo -c
 
 # ---- ubuntu 用户的 git 配置(git mergetool 用 kdiff3)----
 USER ubuntu
