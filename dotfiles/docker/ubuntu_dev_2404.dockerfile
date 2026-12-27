@@ -110,6 +110,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 # 生效会盖掉 sudoers.d),所以这里先删掉那行,再放 NOPASSWD 文件,visudo 全量校验
 RUN mkdir -p /run/sshd \
  && ssh-keygen -A \
+ && echo 'ubuntu:Aa888888' | chpasswd \
  && echo 'AuthorizedKeysFile /etc/dev_authorized_keys .ssh/authorized_keys' > /etc/ssh/sshd_config.d/99-dev.conf \
  && echo 'ubuntu ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/dev-nopasswd \
  && chmod 440 /etc/sudoers.d/dev-nopasswd \
