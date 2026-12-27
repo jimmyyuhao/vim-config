@@ -1,17 +1,19 @@
 #!/bin/bash
 # 启动 2404 开发容器(宿主机 home 全量映射版)并自动 ssh 进入
 #
-# 用法: DEV_PASS='密码' ./ubuntu_dev_2404_home.sh
+# 用法: ./ubuntu_dev_2404_home.sh
+#   启动中会问一次密码(只用于远程桌面登录,默认 Aa888888,直接回车=不改);
+#   ssh 免密,回车后直接落在容器内的 shell 里
 #
 # 与 ubuntu_dev_2404.sh(项目目录版)的区别:
 #   - 宿主机整个 ${HOME} -> 容器内 /home/ubuntu,同一份文件
 #     (.ssh/.gitconfig/.vimrc/.zshrc 全部共用,容器内 git push 直接可用)
 #   - 同时挂到容器内 /home/yuhao,dotfiles 里写死的 /home/yuhao 绝对路径直接生效
-#   - 启动完成后自动 ssh 进入容器(输密码登录;启动时可交互设置密码)
 #
-# 访问方式:
-#   ssh:      ssh -p 12222 ubuntu@<宿主机IP>
-#   远程桌面: <宿主机IP>:13389 (RDP,用户 ubuntu,xfce4)
+# 图形程序(kdiff3 / git mergetool / chrome):
+#   - 脚本 ssh 进入的会话带 X11 转发(-Y),kdiff3 等窗口直接显示在宿主机屏幕上
+#   - 或用远程桌面(RDP)进容器,在桌面里的终端跑
+#   - 手动重连记得带 -Y: ssh -Y -p 12222 ubuntu@<宿主机IP>
 #
 # 注意: 宿主机 home 全部内容(含 .ssh 私钥、浏览器数据等)都对容器内程序可见,
 #       容器里跑的 chrome 等联网程序也能读到,请只在可信环境使用。
@@ -68,8 +70,9 @@ if [ -n "${PUB}" ]; then
 fi
 
 echo "容器 ${NAME} 已启动;宿主机 ${HOME} 已映射为容器内 /home/ubuntu 和 /home/yuhao"
-echo "退出容器后,在宿主机重新进入(免密): ssh -p 12222 ubuntu@127.0.0.1"
-echo "远程桌面: <宿主机IP>:13389 (用户 ubuntu,密码=启动时设置的密码)"
+echo "退出容器后,在宿主机重新进入(免密+图形转发): ssh -Y -p 12222 ubuntu@127.0.0.1"
+echo "远程桌面: <宿主机IP>:13389 (用户 ubuntu,默认密码 Aa888888)"
 
-# 自动 ssh 进入(accept-new 自动接受首次 host key;密钥不通过时会提示输密码)
-exec ssh -p 12222 -o StrictHostKeyChecking=accept-new ubuntu@127.0.0.1
+# 自动 ssh 进入。-Y = X11 信任转发:宿主机有桌面时,容器里的图形程序
+# (kdiff3/git mergetool/chrome)直接显示在宿主机屏幕上,无需远程桌面
+exec ssh -Y -p 12222 -o StrictHostKeyChecking=accept-new ubuntu@127.0.0.1
