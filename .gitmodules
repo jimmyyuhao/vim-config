@@ -32,7 +32,7 @@
 	path = zshTools/oh-my-zsh
 	url = https://github.com/robbyrussell/oh-my-zsh.git
 [submodule "vimTools/ThirdPartyTools/fzf"]
-	path = zshTools/ThirdPartyTools/oh-my-zsh
+	path = vimTools/ThirdPartyTools/fzf
 	url = https://github.com/junegunn/fzf.git
 [submodule "sysTools/ranger"]
 	path = sysTools/ranger
